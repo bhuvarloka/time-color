@@ -7,23 +7,46 @@
     <link rel="stylesheet" href="./src/css/style.css" />
     <title>time-color</title>
   </head>
-  <body>
+  <body class="m-0 h-full overflow-hidden font-sans">
     <!-- Live row of dominant colors. Fills the viewport. -->
-    <div id="color-row"></div>
+    <div id="color-row" class="flex h-screen w-screen"></div>
 
     <!-- Controls overlay -->
-    <div id="controls">
-      <button id="start-btn" type="button">Start camera</button>
-      <label>
+    <div
+      id="controls"
+      class="fixed left-4 top-4 z-10 flex items-center gap-3 rounded-lg bg-black/55 px-3.5 py-2.5 text-sm text-white backdrop-blur-md"
+    >
+      <button
+        id="start-btn"
+        type="button"
+        class="cursor-pointer rounded bg-white px-3 py-1.5 font-semibold text-neutral-900 disabled:cursor-default disabled:opacity-50"
+      >
+        Start camera
+      </button>
+      <label class="flex items-center gap-1.5">
         Colors
-        <input id="color-count" type="number" min="1" max="8" value="1" />
+        <input
+          id="color-count"
+          type="number"
+          min="1"
+          max="8"
+          value="1"
+          class="w-14 rounded border-none px-1.5 py-1 text-center text-neutral-900"
+        />
       </label>
-      <span id="status"></span>
+      <span id="status" class="opacity-85"></span>
     </div>
 
-    <!-- Hidden capture elements -->
-    <video id="video" playsinline muted></video>
-    <canvas id="sample-canvas"></canvas>
+    <video
+      id="video"
+      playsinline
+      muted
+      class="hidden fixed bottom-8 left-8 z-10 h-12 w-16 rounded object-cover shadow-lg"
+    ></video>
+    <canvas
+      id="sample-canvas"
+      class="pointer-events-none absolute h-px w-px opacity-0"
+    ></canvas>
 
     <script type="module" src="./src/js/main.js"></script>
   </body>

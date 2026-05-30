@@ -44,6 +44,7 @@ async function startCamera() {
     video.srcObject = stream;
     await video.play();
     setStatus("");
+    showFeed();
     running = true;
     requestAnimationFrame(loop);
   } catch (err) {
@@ -69,6 +70,20 @@ function cameraErrorMessage(err) {
 
 function setStatus(msg) {
   statusEl.textContent = msg;
+}
+
+// ---- Feed visibility ---- //
+
+function showFeed() {
+  video.classList.remove("hidden");
+}
+
+function hideFeed() {
+  video.classList.add("hidden");
+}
+
+function toggleFeed() {
+  video.classList.toggle("hidden");
 }
 
 function sampleFrame(ctx, source) {
@@ -232,7 +247,12 @@ function loop(timestamp) {
 
 // ---- Wiring ---- //
 
+hideFeed();
 startBtn.addEventListener("click", startCamera);
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "v" || e.key === "V") toggleFeed();
+});
 
 countInput.addEventListener("change", () => {
   colorCount = clampCount(parseInt(countInput.value, 10));
