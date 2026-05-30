@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="./src/css/style.css" />
+    <title>time-color</title>
+  </head>
+  <body>
+    <!-- Live row of dominant colors. Fills the viewport. -->
+    <div id="color-row"></div>
+
+    <!-- Controls overlay -->
+    <div id="controls">
+      <button id="start-btn" type="button">Start camera</button>
+      <label>
+        Colors
+        <input id="color-count" type="number" min="1" max="8" value="1" />
+      </label>
+      <span id="status"></span>
+    </div>
+
+    <!-- Hidden capture elements -->
+    <video id="video" playsinline muted></video>
+    <canvas id="sample-canvas"></canvas>
+
+    <script type="module" src="./src/js/main.js"></script>
+  </body>
+</html>
