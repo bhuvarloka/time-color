@@ -8,14 +8,15 @@ const SAMPLE_W = 64;
 const SAMPLE_H = 48;
 const FRAME_INTERVAL = 120; // ms between extractions; faster costs CPU for no visible gain
 
+// Five distinct elements consume --color-1..5; always extract the max.
+const COLOR_COUNT = 5;
+
 // ---- DOM ---- //
 
 const video = document.getElementById("video");
 const canvas = document.getElementById("sample-canvas");
 const ctx = canvas.getContext("2d", { willReadFrequently: true });
-const colorRow = document.getElementById("color-row");
 const startBtn = document.getElementById("start-btn");
-const countInput = document.getElementById("color-count");
 const statusEl = document.getElementById("status");
 
 canvas.width = SAMPLE_W;
@@ -23,16 +24,10 @@ canvas.height = SAMPLE_H;
 
 // ---- State ---- //
 
-const renderTarget = { row: colorRow, root: document.documentElement };
+const root = document.documentElement;
 
-let colorCount = clampCount(parseInt(countInput.value, 10));
 let running = false;
 let lastFrame = 0;
-
-function clampCount(n) {
-  if (Number.isNaN(n)) return 1;
-  return Math.min(8, Math.max(1, n));
-}
 
 // ---- Capture ---- //
 
@@ -206,26 +201,12 @@ function widestChannel(box) {
 
 // ---- Render ---- //
 
-function renderColors(colors, { row, root }) {
-  // Rebuild divs only on count change; otherwise just recolor existing ones.
-  if (colors.length !== row.childElementCount) {
-    row.replaceChildren();
-    for (let i = 0; i < colors.length; i++) {
-      const div = document.createElement("div");
-      div.className = "swatch";
-      row.appendChild(div);
-    }
-  }
-
-  const children = row.children;
-  for (let i = 0; i < colors.length; i++) {
-    children[i].style.backgroundColor = colors[i].css;
-    root.style.setProperty(`--color-${i + 1}`, colors[i].css);
-  }
-
-  // Clear stale vars left by a previous, larger N.
-  for (let i = colors.length; i < 8; i++) {
-    root.style.removeProperty(`--color-${i + 1}`);
+// Each element reads its color from --color-N; we just publish the vars.
+// Fewer colors than slots (e.g. a near-flat frame) leaves the tail black.
+function renderColors(colors) {
+  for (let i = 0; i < COLOR_COUNT; i++) {
+    const css = i < colors.length ? colors[i].css : "oklch(0% 0 0)";
+    root.style.setProperty(`--color-${i + 1}`, css);
   }
 }
 
@@ -241,8 +222,8 @@ function loop(timestamp) {
   if (video.readyState < 2) return; // not enough data yet
 
   const pixels = sampleFrame(ctx, video);
-  const colors = medianCut(pixels, colorCount);
-  renderColors(colors, renderTarget);
+  const colors = medianCut(pixels, COLOR_COUNT);
+  renderColors(colors);
 }
 
 // ---- Wiring ---- //
@@ -252,10 +233,4 @@ startBtn.addEventListener("click", startCamera);
 
 document.addEventListener("keydown", (e) => {
   if (e.key === "v" || e.key === "V") toggleFeed();
-});
-
-countInput.addEventListener("change", () => {
-  colorCount = clampCount(parseInt(countInput.value, 10));
-  countInput.value = String(colorCount);
-  // Next frame picks up the new count; no camera restart needed.
 });

@@ -7,9 +7,33 @@
     <link rel="stylesheet" href="./src/css/style.css" />
     <title>time-color</title>
   </head>
-  <body class="m-0 h-full overflow-hidden font-sans">
-    <!-- Live row of dominant colors. Fills the viewport. -->
-    <div id="color-row" class="flex h-screen w-screen"></div>
+  <body class="m-0 min-h-full bg-white font-sans text-neutral-900">
+    <!-- Five distinct elements, each tinted by a live --color-N. -->
+    <main class="mx-auto flex max-w-3xl flex-col gap-10 px-8 py-20">
+      <h1 id="el-heading" class="text-5xl font-bold tracking-tight">
+        Time, in color
+      </h1>
+
+      <h2 id="el-subheading" class="text-2xl font-semibold">
+        Five dominant tones, pulled live from the camera.
+      </h2>
+
+      <p id="el-lorem" class="text-lg leading-relaxed">
+        Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod
+        tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim
+        veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea
+        commodo consequat.
+      </p>
+
+      <a id="el-link" href="#" class="text-lg font-medium underline">
+        Duis aute irure dolor in reprehenderit
+      </a>
+
+      <div
+        id="el-block"
+        class="h-32 w-full rounded-xl border-4 border-current"
+      ></div>
+    </main>
 
     <!-- Controls overlay -->
     <div
@@ -23,17 +47,6 @@
       >
         Start camera
       </button>
-      <label class="flex items-center gap-1.5">
-        Colors
-        <input
-          id="color-count"
-          type="number"
-          min="1"
-          max="8"
-          value="1"
-          class="w-14 rounded border-none px-1.5 py-1 text-center text-neutral-900"
-        />
-      </label>
       <span id="status" class="opacity-85"></span>
     </div>
 

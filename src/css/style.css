@@ -1,9 +1,39 @@
 @import "tailwindcss";
 
+:root {
+  --color-1: #000;
+  --color-2: #000;
+  --color-3: #000;
+  --color-4: #000;
+  --color-5: #000;
+}
+
 html {
   height: 100%;
 }
 
-.swatch {
-  @apply flex-1 transition-colors duration-[120ms] ease-linear;
+/* Each element draws its foreground from a live --color-N; the page stays
+   white. Block fills with its color since it has no text of its own. */
+#el-heading {
+  color: var(--color-1);
+  transition: color 120ms linear;
+}
+#el-subheading {
+  color: var(--color-2);
+  transition: color 120ms linear;
+}
+#el-lorem {
+  color: var(--color-3);
+  transition: color 120ms linear;
+}
+#el-link {
+  color: var(--color-4);
+  transition: color 120ms linear;
+}
+#el-block {
+  color: var(--color-5);
+  background-color: var(--color-5);
+  transition:
+    color 120ms linear,
+    background-color 120ms linear;
 }
