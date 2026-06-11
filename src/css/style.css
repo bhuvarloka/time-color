@@ -5,5 +5,14 @@ html {
 }
 
 .swatch {
-  @apply flex-1 transition-colors duration-[120ms] ease-linear;
+  @apply flex-1 transition-colors duration-1000 ease-linear;
+}
+
+#color-count {
+  appearance: textfield;
+}
+
+#color-count::-webkit-inner-spin-button,
+#color-count::-webkit-outer-spin-button {
+  appearance: none;
 }

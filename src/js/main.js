@@ -14,9 +14,9 @@ const video = document.getElementById("video");
 const canvas = document.getElementById("sample-canvas");
 const ctx = canvas.getContext("2d", { willReadFrequently: true });
 const colorRow = document.getElementById("color-row");
-const startBtn = document.getElementById("start-btn");
 const countInput = document.getElementById("color-count");
-const statusEl = document.getElementById("status");
+const minusBtn = document.getElementById("count-minus");
+const plusBtn = document.getElementById("count-plus");
 
 canvas.width = SAMPLE_W;
 canvas.height = SAMPLE_H;
@@ -37,39 +37,16 @@ function clampCount(n) {
 // ---- Capture ---- //
 
 async function startCamera() {
-  startBtn.disabled = true;
-  setStatus("Requesting camera…");
   try {
     const stream = await navigator.mediaDevices.getUserMedia({ video: true });
     video.srcObject = stream;
     await video.play();
-    setStatus("");
     showFeed();
     running = true;
     requestAnimationFrame(loop);
   } catch (err) {
-    startBtn.disabled = false;
-    setStatus(cameraErrorMessage(err));
+    console.error("Could not start camera:", err);
   }
-}
-
-function cameraErrorMessage(err) {
-  switch (err && err.name) {
-    case "NotAllowedError":
-    case "SecurityError":
-      return "Camera permission denied.";
-    case "NotFoundError":
-    case "DevicesNotFoundError":
-      return "No camera found.";
-    case "NotReadableError":
-      return "Camera is in use by another app.";
-    default:
-      return "Could not start camera: " + (err && err.message);
-  }
-}
-
-function setStatus(msg) {
-  statusEl.textContent = msg;
 }
 
 // ---- Feed visibility ---- //
@@ -248,14 +225,21 @@ function loop(timestamp) {
 // ---- Wiring ---- //
 
 hideFeed();
-startBtn.addEventListener("click", startCamera);
+startCamera();
 
 document.addEventListener("keydown", (e) => {
   if (e.key === "v" || e.key === "V") toggleFeed();
 });
 
-countInput.addEventListener("change", () => {
-  colorCount = clampCount(parseInt(countInput.value, 10));
+function setCount(n) {
+  colorCount = clampCount(n);
   countInput.value = String(colorCount);
   // Next frame picks up the new count; no camera restart needed.
+}
+
+countInput.addEventListener("change", () => {
+  setCount(parseInt(countInput.value, 10));
 });
+
+minusBtn.addEventListener("click", () => setCount(colorCount - 1));
+plusBtn.addEventListener("click", () => setCount(colorCount + 1));
