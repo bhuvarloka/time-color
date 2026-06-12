@@ -229,6 +229,64 @@ export function recorderApi(mongoUri: string): Plugin {
         });
       }
 
+      // Read API for replay: list sessions, fetch a session's samples.
+      server.middlewares.use("/api/sessions", async (req, res) => {
+        if (req.method !== "GET") {
+          return json(res as ServerResponse, 405, { error: "GET only" });
+        }
+        try {
+          const db = await getDb(mongoUri);
+          if (!db) {
+            return json(res as ServerResponse, 503, { error: "database unreachable" });
+          }
+          const url = (req.url ?? "/").split("?")[0];
+          const samplesMatch = url.match(/^\/([^/]+)\/samples$/);
+
+          if (url === "/" || url === "") {
+            const sessions = await db
+              .collection("sessions")
+              .aggregate([
+                { $sort: { startedAt: -1 } },
+                {
+                  $lookup: {
+                    from: "samples",
+                    localField: "_id",
+                    foreignField: "sessionId",
+                    as: "samples",
+                  },
+                },
+                {
+                  $project: {
+                    _id: 0,
+                    sessionId: "$_id",
+                    startedAt: 1,
+                    endedAt: 1,
+                    colorCount: 1,
+                    sampleCount: { $size: "$samples" },
+                  },
+                },
+              ])
+              .toArray();
+            return json(res as ServerResponse, 200, { sessions });
+          }
+
+          if (samplesMatch) {
+            const samples = await db
+              .collection("samples")
+              .find({ sessionId: samplesMatch[1] })
+              .sort({ ts: 1 })
+              .project({ _id: 0, ts: 1, colors: 1 })
+              .toArray();
+            return json(res as ServerResponse, 200, { samples });
+          }
+
+          json(res as ServerResponse, 404, { error: "not found" });
+        } catch (err) {
+          console.error("[recorder] /api/sessions failed:", err);
+          json(res as ServerResponse, 500, { error: String(err) });
+        }
+      });
+
       route("/api/session/start", async (doc: SessionStart) => {
         const file = sessionFilePath(doc.sessionId, doc.startedAt);
         appendLine(file, { type: "session", ...doc });

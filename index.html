@@ -54,7 +54,74 @@
           +
         </button>
       </div>
+      <button
+        id="settings-toggle"
+        type="button"
+        aria-label="Replay settings"
+        class="cursor-pointer rounded-sm border border-neutral-200/60 bg-white/50 px-4 py-2 text-neutral-900"
+      >
+        <svg viewBox="0 0 800 800" fill="currentColor" class="h-4 w-4">
+          <path d="M784.88,480.16l-60.95-48.13c-9.71-7.67-15.1-19.42-15.11-31.79v-.39c-.02-12.4,5.38-24.18,15.1-31.87l60.95-48.13c13.96-11.02,18.9-29.98,12.09-46.41l-26.77-64.63c-6.81-16.43-23.7-26.34-41.36-24.27l-77.13,9.06c-12.31,1.45-24.46-3.07-33.22-11.85-.09-.09-.18-.19-.28-.28-8.75-8.75-13.24-20.88-11.8-33.16l9.06-77.13c2.08-17.66-7.84-34.56-24.27-41.36l-64.64-26.77c-16.43-6.81-35.38-1.87-46.41,12.09l-48.13,60.95c-7.67,9.71-19.42,15.1-31.8,15.11h-.39c-12.4.02-24.18-5.37-31.87-15.1l-48.13-60.95c-11.02-13.96-29.98-18.89-46.41-12.09l-64.63,26.77c-16.43,6.81-26.34,23.7-24.27,41.36l9.06,77.13c1.45,12.31-3.07,24.46-11.85,33.21l-.28.28c-8.75,8.75-20.88,13.25-33.17,11.8l-77.13-9.06c-17.66-2.08-34.56,7.84-41.36,24.27L3.03,273.43c-6.81,16.43-1.87,35.38,12.09,46.41l60.95,48.13c9.71,7.67,15.1,19.42,15.11,31.79v.39c.02,12.4-5.37,24.18-15.1,31.87l-60.95,48.14c-13.96,11.02-18.89,29.98-12.09,46.41l26.77,64.63c6.81,16.43,23.7,26.34,41.36,24.27l77.13-9.06c12.32-1.45,24.46,3.07,33.22,11.85.09.09.18.19.28.28,8.75,8.75,13.24,20.87,11.8,33.17l-9.06,77.13c-2.08,17.66,7.84,34.56,24.27,41.36l64.63,26.77c16.43,6.81,35.38,1.87,46.41-12.09l48.13-60.95c7.67-9.71,19.42-15.1,31.79-15.11h.39c12.4-.02,24.18,5.38,31.87,15.1l48.13,60.95c11.02,13.96,29.98,18.9,46.41,12.09l64.63-26.77c16.43-6.81,26.34-23.7,24.27-41.36l-9.06-77.13c-1.45-12.31,3.07-24.46,11.85-33.21l.28-.28c8.75-8.75,20.87-13.24,33.16-11.8l77.13,9.06c17.66,2.08,34.56-7.84,41.36-24.27l26.77-64.63c6.81-16.43,1.87-35.39-12.09-46.41ZM439.52,515.15c-62,25.68-133.08-3.76-158.76-65.76-25.68-62,3.76-133.08,65.76-158.76,62-25.68,133.08,3.76,158.76,65.76,25.68,62-3.76,133.08-65.76,158.76Z"/>
+        </svg>
+      </button>
     </div>
+
+    <!-- Replay settings panel -->
+    <div
+      id="settings-panel"
+      class="hidden fixed bottom-20 right-8 z-20 w-80 overflow-hidden rounded-sm border border-neutral-200/60 bg-white/50 text-sm text-neutral-900 backdrop-blur-sm"
+    >
+      <div class="flex items-center justify-between px-3 py-2">
+        <span>Replay</span>
+        <button
+          id="settings-close"
+          type="button"
+          aria-label="Close settings"
+          class="cursor-pointer"
+        >
+          <svg viewBox="0 0 24 24" fill="currentColor" class="h-4 w-4">
+            <path d="M12 2C6.49 2 2 6.49 2 12C2 17.51 6.49 22 12 22C17.51 22 22 17.51 22 12C22 6.49 17.51 2 12 2ZM15.36 14.3C15.65 14.59 15.65 15.07 15.36 15.36C15.21 15.51 15.02 15.58 14.83 15.58C14.64 15.58 14.45 15.51 14.3 15.36L12 13.06L9.7 15.36C9.55 15.51 9.36 15.58 9.17 15.58C8.98 15.58 8.79 15.51 8.64 15.36C8.35 15.07 8.35 14.59 8.64 14.3L10.94 12L8.64 9.7C8.35 9.41 8.35 8.93 8.64 8.64C8.93 8.35 9.41 8.35 9.7 8.64L12 10.94L14.3 8.64C14.59 8.35 15.07 8.35 15.36 8.64C15.65 8.93 15.65 9.41 15.36 9.7L13.06 12L15.36 14.3Z"/>
+          </svg>
+        </button>
+      </div>
+      <ul
+        id="session-list"
+        class="max-h-64 overflow-y-auto border-y border-neutral-200/60 tabular-nums"
+      ></ul>
+      <div class="flex items-center gap-3 px-3 py-3">
+        <input
+          id="replay-step"
+          type="range"
+          min="0.5"
+          max="30"
+          step="0.5"
+          value="3"
+          aria-label="Seconds per transition"
+          class="flex-1 cursor-pointer"
+        />
+        <span id="replay-step-label" class="w-20 text-right tabular-nums"></span>
+      </div>
+      <button
+        id="replay-play"
+        type="button"
+        class="w-full cursor-pointer border-t border-neutral-200/60 px-3 py-2 disabled:cursor-default disabled:opacity-40"
+        disabled
+      >
+        Play
+      </button>
+    </div>
+
+    <!-- Replay layer: realtime keeps running behind it -->
+    <div
+      id="replay-layer"
+      class="hidden fixed bottom-0 left-0 z-5 h-[50vh] w-screen transition-[height] duration-300"
+    ></div>
+    <button
+      id="replay-height-toggle"
+      type="button"
+      aria-label="Cycle replay layer height"
+      class="hidden fixed bottom-4 left-4 z-20 h-8 w-8 cursor-pointer rounded-full bg-white"
+    ></button>
 
     <video
       id="video"

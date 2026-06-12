@@ -4,6 +4,9 @@
 
 import { sampleFrame, medianCut } from "./palette.js";
 import { createRecorder } from "./recorder.js";
+import { renderSwatches } from "./swatches.js";
+import { createReplayPlayer } from "./replay.js";
+import { createSettingsPanel } from "./settings.js";
 
 // ---- Tunables ---- //
 
@@ -11,7 +14,7 @@ import { createRecorder } from "./recorder.js";
 const SAMPLE_W = 64;
 const SAMPLE_H = 48;
 const FRAME_INTERVAL = 120; // ms between extractions; faster costs CPU for no visible gain
-const RECORD_INTERVAL_MS = 1 * 60 * 1000; // time between persisted samples while recording
+const RECORD_INTERVAL_MS = 1 * 1 * 1000; // time between persisted samples while recording
 
 // ---- DOM ---- //
 
@@ -73,19 +76,9 @@ function toggleFeed() {
 // ---- Render ---- //
 
 function renderColors(colors, { row, root }) {
-  // Rebuild divs only on count change; otherwise just recolor existing ones.
-  if (colors.length !== row.childElementCount) {
-    row.replaceChildren();
-    for (let i = 0; i < colors.length; i++) {
-      const div = document.createElement("div");
-      div.className = "swatch";
-      row.appendChild(div);
-    }
-  }
+  renderSwatches(row, colors);
 
-  const children = row.children;
   for (let i = 0; i < colors.length; i++) {
-    children[i].style.backgroundColor = colors[i].css;
     root.style.setProperty(`--color-${i + 1}`, colors[i].css);
   }
 
@@ -175,3 +168,10 @@ minusBtn.addEventListener("click", () => setCount(colorCount - 1));
 plusBtn.addEventListener("click", () => setCount(colorCount + 1));
 
 recordBtn.addEventListener("click", () => recorder.toggle());
+
+// ---- Replay ---- //
+
+const player = createReplayPlayer({
+  onChange: () => settings.onPlayerChange(),
+});
+const settings = createSettingsPanel({ player });

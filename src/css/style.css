@@ -20,3 +20,17 @@ html {
 #color-count::-webkit-outer-spin-button {
   appearance: none;
 }
+
+#replay-step {
+  appearance: none;
+  @apply h-px bg-neutral-900;
+}
+
+#replay-step::-webkit-slider-thumb {
+  appearance: none;
+  @apply h-3 w-3 rounded-full bg-neutral-900;
+}
+
+#replay-step::-moz-range-thumb {
+  @apply h-3 w-3 rounded-full border-0 bg-neutral-900;
+}
