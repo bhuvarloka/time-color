@@ -10,36 +10,50 @@
   <body class="m-0 h-full overflow-hidden font-sans">
     <div id="color-row" class="flex h-screen w-screen"></div>
 
-    <!-- Color count stepper -->
-    <div
-      id="controls"
-      class="fixed bottom-8 right-8 z-10 flex items-stretch overflow-hidden rounded-sm border border-neutral-200/60 text-sm bg-white/50"
-    >
+    <!-- Bottom-right controls: record toggle + color count stepper -->
+    <div id="hud" class="fixed bottom-8 right-8 z-10 flex items-stretch gap-3">
+      <span
+        id="record-status"
+        class="hidden self-center rounded-sm border border-neutral-200/60 bg-white/50 px-3 py-2 text-sm tabular-nums text-neutral-900"
+      ></span>
       <button
-        id="count-minus"
+        id="record-toggle"
         type="button"
-        aria-label="Fewer colors"
-        class="w-10 cursor-pointer py-2 text-lg leading-none text-neutral-900"
+        aria-label="Toggle recording"
+        class="cursor-pointer rounded-sm border border-neutral-200/60 bg-white/50 px-4 py-2 text-lg leading-none text-neutral-900"
       >
-        &minus;
+        &#x26AD;
       </button>
-      <input
-        id="color-count"
-        type="number"
-        min="1"
-        max="8"
-        value="1"
-        aria-label="Number of colors"
-        class="w-12 border-white border-x border-y-0 py-2 text-center text-neutral-900"
-      />
-      <button
-        id="count-plus"
-        type="button"
-        aria-label="More colors"
-        class="w-10 cursor-pointer py-2 text-lg leading-none text-neutral-900"
+      <div
+        id="controls"
+        class="flex items-stretch overflow-hidden rounded-sm border border-neutral-200/60 text-sm bg-white/50"
       >
-        +
-      </button>
+        <button
+          id="count-minus"
+          type="button"
+          aria-label="Fewer colors"
+          class="w-10 cursor-pointer py-2 text-lg leading-none text-neutral-900 disabled:cursor-default disabled:opacity-40"
+        >
+          &minus;
+        </button>
+        <input
+          id="color-count"
+          type="number"
+          min="1"
+          max="8"
+          value="1"
+          aria-label="Number of colors"
+          class="w-12 border-white border-x border-y-0 py-2 text-center text-neutral-900 disabled:opacity-40"
+        />
+        <button
+          id="count-plus"
+          type="button"
+          aria-label="More colors"
+          class="w-10 cursor-pointer py-2 text-lg leading-none text-neutral-900 disabled:cursor-default disabled:opacity-40"
+        >
+          +
+        </button>
+      </div>
     </div>
 
     <video

@@ -8,6 +8,10 @@ html {
   @apply flex-1 transition-colors duration-1000 ease-linear;
 }
 
+#record-toggle.recording {
+  @apply bg-white;
+}
+
 #color-count {
   appearance: textfield;
 }

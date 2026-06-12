@@ -12,6 +12,11 @@ dist
 dist-ssr
 *.local
 
+# Recording data and secrets
+.env
+.env.example
+data/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
