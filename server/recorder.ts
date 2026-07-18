@@ -128,6 +128,67 @@ async function flushPending(uri: string) {
   }
 }
 
+// ---- Local fallback reads ---- //
+
+// The NDJSON session files are the durable source of truth, so when Mongo is
+// unreachable the read API serves from them instead of 503ing.
+// ponytail: re-parses every file per request; index in memory if data grows
+
+interface LocalSession {
+  sessionId: string;
+  startedAt: number;
+  endedAt: number | null;
+  colorCount: number;
+  sampleCount: number;
+  samples: { ts: number; colors: Sample["colors"] }[];
+}
+
+function readLocalSessions(): Map<string, LocalSession> {
+  const map = new Map<string, LocalSession>();
+  if (!fs.existsSync(SESSIONS_DIR)) return map;
+  for (const name of fs.readdirSync(SESSIONS_DIR)) {
+    if (!name.endsWith(".ndjson")) continue;
+    const lines = fs
+      .readFileSync(path.join(SESSIONS_DIR, name), "utf8")
+      .split("\n")
+      .filter(Boolean);
+    for (const line of lines) {
+      let rec: any;
+      try {
+        rec = JSON.parse(line);
+      } catch {
+        continue;
+      }
+      if (!rec.sessionId) continue;
+      let s = map.get(rec.sessionId);
+      if (!s) {
+        s = {
+          sessionId: rec.sessionId,
+          startedAt: 0,
+          endedAt: null,
+          colorCount: 0,
+          sampleCount: 0,
+          samples: [],
+        };
+        map.set(rec.sessionId, s);
+      }
+      if (rec.type === "session") {
+        s.startedAt = rec.startedAt;
+        s.colorCount = rec.colorCount;
+      } else if (rec.type === "sample") {
+        s.samples.push({ ts: rec.ts, colors: rec.colors });
+        s.sampleCount++;
+        // Recovered files can miss the session header; derive from samples.
+        if (!s.startedAt) s.startedAt = rec.ts;
+        if (!s.colorCount) s.colorCount = rec.colors.length;
+      } else if (rec.type === "session-end") {
+        s.endedAt = rec.endedAt;
+      }
+    }
+  }
+  return map;
+}
+
 // ---- Session files ---- //
 
 // Maps live sessionIds to their NDJSON file. After a dev-server restart the
@@ -150,6 +211,19 @@ function fileFor(sessionId: string): string {
     sessionFiles.get(sessionId) ??
     path.join(SESSIONS_DIR, `session-recovered-${sessionId}.ndjson`)
   );
+}
+
+// Each file holds exactly one session, so a substring hit on the (UUID)
+// sessionId is enough to find it. ponytail: linear scan, fine at this scale.
+function localFileFor(sessionId: string): string | null {
+  if (!fs.existsSync(SESSIONS_DIR)) return null;
+  const needle = `"sessionId":"${sessionId}"`;
+  for (const name of fs.readdirSync(SESSIONS_DIR)) {
+    if (!name.endsWith(".ndjson")) continue;
+    const p = path.join(SESSIONS_DIR, name);
+    if (fs.readFileSync(p, "utf8").includes(needle)) return p;
+  }
+  return null;
 }
 
 function appendLine(file: string, record: object) {
@@ -229,18 +303,52 @@ export function recorderApi(mongoUri: string): Plugin {
         });
       }
 
-      // Read API for replay: list sessions, fetch a session's samples.
+      // Read/delete API for replay: list sessions, fetch a session's samples,
+      // delete a session (Mongo docs + the durable local file).
       server.middlewares.use("/api/sessions", async (req, res) => {
+        const url = (req.url ?? "/").split("?")[0];
+        const idMatch = url.match(/^\/([^/]+)$/);
+
+        if (req.method === "DELETE" && idMatch) {
+          try {
+            const id = idMatch[1];
+            const db = await getDb(mongoUri);
+            if (db) {
+              await db.collection("sessions").deleteOne({ _id: id as any });
+              await db.collection("samples").deleteMany({ sessionId: id });
+            }
+            const file = localFileFor(id);
+            if (file) fs.rmSync(file, { force: true });
+            sessionFiles.delete(id);
+            return json(res as ServerResponse, 200, { ok: true });
+          } catch (err) {
+            console.error("[recorder] delete failed:", err);
+            return json(res as ServerResponse, 500, { error: String(err) });
+          }
+        }
+
         if (req.method !== "GET") {
-          return json(res as ServerResponse, 405, { error: "GET only" });
+          return json(res as ServerResponse, 405, { error: "GET or DELETE only" });
         }
         try {
           const db = await getDb(mongoUri);
-          if (!db) {
-            return json(res as ServerResponse, 503, { error: "database unreachable" });
-          }
-          const url = (req.url ?? "/").split("?")[0];
           const samplesMatch = url.match(/^\/([^/]+)\/samples$/);
+
+          if (!db) {
+            // Mongo down — serve from the local NDJSON files.
+            if (url === "/" || url === "") {
+              const sessions = [...readLocalSessions().values()]
+                .map(({ samples, ...s }) => s)
+                .sort((a, b) => b.startedAt - a.startedAt);
+              return json(res as ServerResponse, 200, { sessions });
+            }
+            if (samplesMatch) {
+              const s = readLocalSessions().get(samplesMatch[1]);
+              const samples = (s?.samples ?? []).sort((a, b) => a.ts - b.ts);
+              return json(res as ServerResponse, 200, { samples });
+            }
+            return json(res as ServerResponse, 404, { error: "not found" });
+          }
 
           if (url === "/" || url === "") {
             const sessions = await db

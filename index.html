@@ -4,131 +4,157 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&display=swap"
+      rel="stylesheet"
+    />
     <link rel="stylesheet" href="./src/css/style.css" />
     <title>time-color</title>
   </head>
-  <body class="m-0 h-full overflow-hidden font-sans">
-    <div id="color-row" class="flex h-screen w-screen"></div>
+  <body class="m-0 flex h-screen flex-col overflow-hidden">
+    <!-- Stage: all the color content. Opening the menu grows the drawer below
+         and this flex-1 stage shrinks to match — the live colors, the replay
+         strips, and the floating HUD all live inside it, so they ride up
+         together instead of hiding behind the menu. -->
+    <div id="stage" class="relative min-h-0 flex-1">
+      <div id="color-row" class="flex h-full w-full"></div>
 
-    <!-- Bottom-right controls: record toggle + color count stepper -->
-    <div id="hud" class="fixed bottom-8 right-8 z-10 flex items-stretch gap-3">
-      <span
-        id="record-status"
-        class="hidden self-center rounded-sm border border-neutral-200/60 bg-white/50 px-3 py-2 text-sm tabular-nums text-neutral-900"
-      ></span>
-      <button
-        id="record-toggle"
-        type="button"
-        aria-label="Toggle recording"
-        class="cursor-pointer rounded-sm border border-neutral-200/60 bg-white/50 px-4 py-2 text-lg leading-none text-neutral-900"
-      >
-        &#x26AD;
-      </button>
+      <!-- Replay layer: realtime keeps running behind it -->
       <div
-        id="controls"
-        class="flex items-stretch overflow-hidden rounded-sm border border-neutral-200/60 text-sm bg-white/50"
+        id="replay-layer"
+        class="hidden absolute bottom-0 left-0 z-5 h-1/2 w-full transition-[height] duration-300"
+      ></div>
+      <button
+        id="replay-height-toggle"
+        type="button"
+        aria-label="Cycle replay layer height"
+        class="hidden absolute bottom-6 left-6 z-30 cursor-pointer font-mono text-2xl text-white mix-blend-difference opacity-80 hover:opacity-100"
       >
+        &#x2195;
+      </button>
+
+      <!-- HUD: record circle + the one menu toggle, in a row. The record
+           button sits left of MENU; while recording it slides left and the
+           elapsed time appears at its right. mix-blend-difference carves it
+           out of the color. -->
+      <div
+        id="hud"
+        class="absolute bottom-6 right-6 z-30 flex items-center gap-4 text-white mix-blend-difference opacity-90 transition-opacity duration-500 hover:opacity-100"
+      >
+        <div class="flex items-center gap-2">
+          <button
+            id="record-toggle"
+            type="button"
+            aria-label="Toggle recording"
+            class="record-circle flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border-2 border-white leading-none"
+          >
+            <span class="text-2xl">&#x221E;</span>
+          </button>
+          <span id="record-status" class="hidden text-sm font-bold tabular-nums"></span>
+        </div>
         <button
-          id="count-minus"
+          id="settings-toggle"
           type="button"
-          aria-label="Fewer colors"
-          class="w-10 cursor-pointer py-2 text-lg leading-none text-neutral-900 disabled:cursor-default disabled:opacity-40"
+          class="menu-opt text-lg font-black tracking-widest"
         >
-          &minus;
-        </button>
-        <input
-          id="color-count"
-          type="number"
-          min="1"
-          max="8"
-          value="1"
-          aria-label="Number of colors"
-          class="w-12 border-white border-x border-y-0 py-2 text-center text-neutral-900 disabled:opacity-40"
-        />
-        <button
-          id="count-plus"
-          type="button"
-          aria-label="More colors"
-          class="w-10 cursor-pointer py-2 text-lg leading-none text-neutral-900 disabled:cursor-default disabled:opacity-40"
-        >
-          +
+          MENU
         </button>
       </div>
-      <button
-        id="settings-toggle"
-        type="button"
-        aria-label="Replay settings"
-        class="cursor-pointer rounded-sm border border-neutral-200/60 bg-white/50 px-4 py-2 text-neutral-900"
-      >
-        <svg viewBox="0 0 800 800" fill="currentColor" class="h-4 w-4">
-          <path d="M784.88,480.16l-60.95-48.13c-9.71-7.67-15.1-19.42-15.11-31.79v-.39c-.02-12.4,5.38-24.18,15.1-31.87l60.95-48.13c13.96-11.02,18.9-29.98,12.09-46.41l-26.77-64.63c-6.81-16.43-23.7-26.34-41.36-24.27l-77.13,9.06c-12.31,1.45-24.46-3.07-33.22-11.85-.09-.09-.18-.19-.28-.28-8.75-8.75-13.24-20.88-11.8-33.16l9.06-77.13c2.08-17.66-7.84-34.56-24.27-41.36l-64.64-26.77c-16.43-6.81-35.38-1.87-46.41,12.09l-48.13,60.95c-7.67,9.71-19.42,15.1-31.8,15.11h-.39c-12.4.02-24.18-5.37-31.87-15.1l-48.13-60.95c-11.02-13.96-29.98-18.89-46.41-12.09l-64.63,26.77c-16.43,6.81-26.34,23.7-24.27,41.36l9.06,77.13c1.45,12.31-3.07,24.46-11.85,33.21l-.28.28c-8.75,8.75-20.88,13.25-33.17,11.8l-77.13-9.06c-17.66-2.08-34.56,7.84-41.36,24.27L3.03,273.43c-6.81,16.43-1.87,35.38,12.09,46.41l60.95,48.13c9.71,7.67,15.1,19.42,15.11,31.79v.39c.02,12.4-5.37,24.18-15.1,31.87l-60.95,48.14c-13.96,11.02-18.89,29.98-12.09,46.41l26.77,64.63c6.81,16.43,23.7,26.34,41.36,24.27l77.13-9.06c12.32-1.45,24.46,3.07,33.22,11.85.09.09.18.19.28.28,8.75,8.75,13.24,20.87,11.8,33.17l-9.06,77.13c-2.08,17.66,7.84,34.56,24.27,41.36l64.63,26.77c16.43,6.81,35.38,1.87,46.41-12.09l48.13-60.95c7.67-9.71,19.42-15.1,31.79-15.11h.39c12.4-.02,24.18,5.38,31.87,15.1l48.13,60.95c11.02,13.96,29.98,18.9,46.41,12.09l64.63-26.77c16.43-6.81,26.34-23.7,24.27-41.36l-9.06-77.13c-1.45-12.31,3.07-24.46,11.85-33.21l.28-.28c8.75-8.75,20.87-13.24,33.16-11.8l77.13,9.06c17.66,2.08,34.56-7.84,41.36-24.27l26.77-64.63c6.81-16.43,1.87-35.39-12.09-46.41ZM439.52,515.15c-62,25.68-133.08-3.76-158.76-65.76-25.68-62,3.76-133.08,65.76-158.76,62-25.68,133.08,3.76,158.76,65.76,25.68,62-3.76,133.08-65.76,158.76Z"/>
-        </svg>
-      </button>
     </div>
 
-    <!-- Replay settings panel -->
+    <!-- Menu drawer: height animates 0 → half. Columns read left-to-right as
+         the replay flow: pick a SESSION, then set REPLAY and play. -->
     <div
       id="settings-panel"
-      class="hidden fixed bottom-20 right-8 z-20 w-80 overflow-hidden rounded-sm border border-neutral-200/60 bg-white/50 text-sm text-neutral-900 backdrop-blur-sm"
+      class="grid h-0 grid-cols-3 divide-x divide-white/25 overflow-hidden bg-black text-white transition-[height] duration-300"
     >
-      <div class="flex items-center justify-between px-3 py-2">
-        <span>Replay</span>
-        <button
-          id="settings-close"
-          type="button"
-          aria-label="Close settings"
-          class="cursor-pointer"
-        >
-          <svg viewBox="0 0 24 24" fill="currentColor" class="h-4 w-4">
-            <path d="M12 2C6.49 2 2 6.49 2 12C2 17.51 6.49 22 12 22C17.51 22 22 17.51 22 12C22 6.49 17.51 2 12 2ZM15.36 14.3C15.65 14.59 15.65 15.07 15.36 15.36C15.21 15.51 15.02 15.58 14.83 15.58C14.64 15.58 14.45 15.51 14.3 15.36L12 13.06L9.7 15.36C9.55 15.51 9.36 15.58 9.17 15.58C8.98 15.58 8.79 15.51 8.64 15.36C8.35 15.07 8.35 14.59 8.64 14.3L10.94 12L8.64 9.7C8.35 9.41 8.35 8.93 8.64 8.64C8.93 8.35 9.41 8.35 9.7 8.64L12 10.94L14.3 8.64C14.59 8.35 15.07 8.35 15.36 8.64C15.65 8.93 15.65 9.41 15.36 9.7L13.06 12L15.36 14.3Z"/>
-          </svg>
+      <section class="flex min-h-0 flex-col">
+        <h2 class="menu-label border-b border-white/25 px-6 py-4">LIVE</h2>
+        <div class="flex flex-col gap-8 p-6">
+          <div class="flex flex-col gap-2">
+            <span class="menu-label">FEED</span>
+            <video
+              id="video"
+              playsinline
+              muted
+              class="aspect-4/3 w-48 border border-white/25 object-cover"
+            ></video>
+          </div>
+          <div class="flex flex-col gap-2">
+            <span class="menu-label">COLORS</span>
+            <div class="flex items-center gap-6">
+              <button
+                id="count-minus"
+                type="button"
+                aria-label="Fewer colors"
+                class="menu-opt menu-value"
+              >
+                &minus;
+              </button>
+              <input
+                id="color-count"
+                type="number"
+                min="1"
+                max="8"
+                value="1"
+                aria-label="Number of colors"
+                class="menu-value w-16 bg-transparent text-center tabular-nums outline-none disabled:opacity-25"
+              />
+              <button
+                id="count-plus"
+                type="button"
+                aria-label="More colors"
+                class="menu-opt menu-value"
+              >
+                +
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="flex min-h-0 flex-col">
+        <h2 class="menu-label border-b border-white/25 px-6 py-4">SESSIONS</h2>
+        <ul id="session-list" class="min-h-0 flex-1 overflow-y-auto px-6 py-4 tabular-nums"></ul>
+      </section>
+
+      <section class="flex min-h-0 flex-col">
+        <h2 class="menu-label border-b border-white/25 px-6 py-4">REPLAY</h2>
+        <div class="flex flex-col gap-8 p-6">
+          <div class="flex flex-col gap-2">
+            <span class="menu-label">MODE</span>
+            <div class="flex gap-6">
+              <button id="mode-flow" type="button" class="menu-opt menu-value selected">
+                FLOW
+              </button>
+              <button id="mode-strip" type="button" class="menu-opt menu-value">STRIP</button>
+            </div>
+          </div>
+          <div id="step-row" class="flex flex-col gap-2">
+            <div class="flex items-baseline justify-between">
+              <span class="menu-label">SPEED</span>
+              <span id="replay-step-label" class="menu-value tabular-nums"></span>
+            </div>
+            <input
+              id="replay-step"
+              type="range"
+              min="0.5"
+              max="30"
+              step="0.5"
+              value="3"
+              aria-label="Seconds per transition"
+              class="w-full cursor-pointer"
+            />
+          </div>
+        </div>
+        <button id="replay-play" type="button" class="menu-opt menu-play mt-auto" disabled>
+          PLAY
         </button>
-      </div>
-      <ul
-        id="session-list"
-        class="max-h-64 overflow-y-auto border-y border-neutral-200/60 tabular-nums"
-      ></ul>
-      <div class="flex items-center gap-3 px-3 py-3">
-        <input
-          id="replay-step"
-          type="range"
-          min="0.5"
-          max="30"
-          step="0.5"
-          value="3"
-          aria-label="Seconds per transition"
-          class="flex-1 cursor-pointer"
-        />
-        <span id="replay-step-label" class="w-20 text-right tabular-nums"></span>
-      </div>
-      <button
-        id="replay-play"
-        type="button"
-        class="w-full cursor-pointer border-t border-neutral-200/60 px-3 py-2 disabled:cursor-default disabled:opacity-40"
-        disabled
-      >
-        Play
-      </button>
+      </section>
     </div>
 
-    <!-- Replay layer: realtime keeps running behind it -->
-    <div
-      id="replay-layer"
-      class="hidden fixed bottom-0 left-0 z-5 h-[50vh] w-screen transition-[height] duration-300"
-    ></div>
-    <button
-      id="replay-height-toggle"
-      type="button"
-      aria-label="Cycle replay layer height"
-      class="hidden fixed bottom-4 left-4 z-20 h-8 w-8 cursor-pointer rounded-full bg-white"
-    ></button>
-
-    <video
-      id="video"
-      playsinline
-      muted
-      class="hidden fixed bottom-8 left-8 z-10 h-20 aspect-4/3 rounded-sm object-cover"
-    ></video>
     <canvas
       id="sample-canvas"
       class="pointer-events-none absolute h-px w-px opacity-0"

@@ -51,26 +51,11 @@ async function startCamera() {
     const stream = await navigator.mediaDevices.getUserMedia({ video: true });
     video.srcObject = stream;
     await video.play();
-    showFeed();
     running = true;
     requestAnimationFrame(loop);
   } catch (err) {
     console.error("Could not start camera:", err);
   }
-}
-
-// ---- Feed visibility ---- //
-
-function showFeed() {
-  video.classList.remove("hidden");
-}
-
-function hideFeed() {
-  video.classList.add("hidden");
-}
-
-function toggleFeed() {
-  video.classList.toggle("hidden");
 }
 
 // ---- Render ---- //
@@ -118,11 +103,16 @@ const recorder = createRecorder({
 
 let statusTimer = null;
 let recordingState = { recording: false, startedAt: 0, sampleCount: 0 };
+let wasRecording = false;
 
 function onRecorderChange(state) {
   recordingState = state;
-  recordBtn.classList.toggle("recording", state.recording);
   recordStatus.classList.toggle("hidden", !state.recording);
+  recordBtn.classList.toggle("recording", state.recording);
+
+  // A finished recording is a new session — pull it into the cached list.
+  if (wasRecording && !state.recording) settings.refresh();
+  wasRecording = state.recording;
 
   // The palette is frozen for the whole session so replay can reproduce it.
   minusBtn.disabled = state.recording;
@@ -147,12 +137,7 @@ function updateStatus() {
 
 // ---- Wiring ---- //
 
-hideFeed();
 startCamera();
-
-document.addEventListener("keydown", (e) => {
-  if (e.key === "v" || e.key === "V") toggleFeed();
-});
 
 function setCount(n) {
   colorCount = clampCount(n);

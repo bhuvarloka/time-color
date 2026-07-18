@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Hallmark · component: settings-menu · genre: brutalist
+   theme: black paper · white ink · hairline rules · Archivo 500/700/900 */
+
 html {
   height: 100%;
 }
@@ -8,8 +11,54 @@ html {
   @apply flex-1 transition-colors duration-1000 ease-linear;
 }
 
-#record-toggle.recording {
-  @apply bg-white;
+/* Recording: fill the circle. Under mix-blend-difference the white fill
+   inverts the color behind it, so the button visibly flips state. */
+.record-circle.recording {
+  @apply bg-white text-black;
+}
+
+/* ---- Menu ---- */
+
+#hud,
+#settings-panel {
+  font-family: "Archivo", system-ui, sans-serif;
+}
+
+/* One selection language for the whole menu: dim = off, bright = on. */
+.menu-opt {
+  @apply cursor-pointer opacity-40 hover:opacity-90;
+}
+
+.menu-opt.selected {
+  @apply opacity-100;
+}
+
+.menu-opt:disabled {
+  @apply cursor-default opacity-15;
+}
+
+.menu-label {
+  @apply text-xs font-bold uppercase tracking-widest opacity-60;
+}
+
+.menu-value {
+  @apply text-3xl leading-none font-black uppercase;
+}
+
+.menu-play {
+  @apply w-full border-t border-white/25 p-6 text-left text-6xl leading-none font-black uppercase;
+}
+
+.session-row {
+  @apply flex w-full flex-col items-start gap-1 py-3 text-left text-lg leading-none font-bold uppercase;
+}
+
+#session-list {
+  scrollbar-width: none;
+}
+
+#session-list li + li {
+  @apply border-t border-white/15;
 }
 
 #color-count {
@@ -23,14 +72,14 @@ html {
 
 #replay-step {
   appearance: none;
-  @apply h-px bg-neutral-900;
+  @apply h-px bg-white/50;
 }
 
 #replay-step::-webkit-slider-thumb {
   appearance: none;
-  @apply h-3 w-3 rounded-full bg-neutral-900;
+  @apply h-5 w-1.5 bg-white;
 }
 
 #replay-step::-moz-range-thumb {
-  @apply h-3 w-3 rounded-full border-0 bg-neutral-900;
+  @apply h-5 w-1.5 rounded-none border-0 bg-white;
 }
